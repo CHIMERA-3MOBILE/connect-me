@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Secure Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Animated Background -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Connection Screen -->
+        <div id="connectionScreen" class="screen active">
+            <div class="connection-card glass">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-lock"></i></div>
+                    <h1>P2P Secure Chat</h1>
+                    <p class="tagline">No history &bull; No identity &bull; End-to-end encrypted</p>
+                </div>
+
+                <!-- Connection Progress Steps -->
+                <div id="connectionProgress" class="progress-steps hidden">
+                    <div class="step" data-step="1">
+                        <div class="step-circle">1</div>
+                        <span>Creating</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <span>Waiting</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <span>Connecting</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <span>Secured</span>
+                    </div>
+                </div>
+
+                <div class="connection-options">
+                    <div class="option-card glass">
+                        <div class="option-icon"><i class="fas fa-plus-circle"></i></div>
+                        <h3>Create Room</h3>
+                        <p>Generate a secure room for others to join</p>
+                        <button id="createRoomBtn" class="btn btn-primary btn-glow">
+                            <i class="fas fa-rocket"></i> Create Room
+                        </button>
+                    </div>
+
+                    <div class="divider"><span>OR</span></div>
+
+                    <div class="option-card glass">
+                        <div class="option-icon"><i class="fas fa-sign-in-alt"></i></div>
+                        <h3>Join Room</h3>
+                        <p>Enter a room code to start chatting</p>
+                        <div class="input-group">
+                            <input type="text" id="roomCodeInput" placeholder="Enter room code" maxlength="8" autocomplete="off" spellcheck="false">
+                            <button id="joinRoomBtn" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right"></i> Join
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="roomInfo" class="room-info glass hidden">
+                    <div class="room-code-display">
+                        <label>Your Room Code</label>
+                        <div class="code-box">
+                            <span id="generatedRoomCode"></span>
+                            <button id="copyCodeBtn" class="btn-copy" title="Copy code">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="room-meta">
+                        <div class="waiting-indicator">
+                            <div class="typing-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <span>Waiting for peer to join</span>
+                        </div>
+                        <div id="roomExpiry" class="room-expiry">
+                            <i class="fas fa-clock"></i>
+                            <span id="expiryTimer">60:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chatScreen" class="screen">
+            <div class="chat-container">
+                <div class="chat-header glass">
+                    <div class="header-left">
+                        <div class="connection-status">
+                            <div class="status-indicator" id="statusIndicator"></div>
+                            <span id="statusText">Connecting</span>
+                        </div>
+                        <div id="connectionQuality" class="connection-quality hidden">
+                            <i class="fas fa-signal"></i>
+                            <span id="qualityText">Good</span>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button id="themeToggleBtn" class="btn-icon" title="Toggle theme">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                        <button id="soundToggleBtn" class="btn-icon" title="Toggle sounds">
+                            <i class="fas fa-volume-up" id="soundIcon"></i>
+                        </button>
+                        <button id="disconnectBtn" class="btn btn-danger btn-sm">
+                            <i class="fas fa-sign-out-alt"></i> Disconnect
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon"><i class="fas fa-shield-alt"></i></div>
+                        <p>Secure P2P connection established</p>
+                        <small>Messages are end-to-end encrypted and not stored</small>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typingIndicator" class="typing-indicator hidden">
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span>Peer is typing...</span>
+                </div>
+
+                <!-- Drag & Drop Overlay -->
+                <div id="dropOverlay" class="drop-overlay hidden">
+                    <div class="drop-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drop image here</p>
+                    </div>
+                </div>
+
+                <div class="chat-input-container glass">
+                    <div class="input-actions">
+                        <button id="emojiBtn" class="btn-action" title="Emoji">
+                            <i class="fas fa-smile"></i>
+                        </button>
+                        <button id="imageBtn" class="btn-action" title="Send Image">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    </div>
+
+                    <!-- Emoji Picker -->
+                    <div id="emojiPicker" class="emoji-picker hidden">
+                        <div class="emoji-grid" id="emojiGrid"></div>
+                    </div>
+
+                    <div class="message-input-group">
+                        <textarea id="messageInput" placeholder="Type your message..." rows="1"></textarea>
+                        <button id="sendBtn" class="btn btn-send btn-glow">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Preview Modal -->
+        <div id="imagePreviewModal" class="modal">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h3>Image Preview</h3>
+                    <button class="modal-close" id="closePreviewBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <img id="previewImage" src="" alt="Preview">
+                    <div class="preview-actions">
+                        <button id="sendImageBtn" class="btn btn-primary btn-glow">
+                            <i class="fas fa-paper-plane"></i> Send Image
+                        </button>
+                        <button id="cancelImageBtn" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fullscreen Image Viewer -->
+        <div id="fullscreenViewer" class="fullscreen-viewer hidden">
+            <button class="viewer-close" id="viewerCloseBtn"><i class="fas fa-times"></i></button>
+            <img id="viewerImage" src="" alt="Full view">
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
